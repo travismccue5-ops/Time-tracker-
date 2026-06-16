@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1E2A35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Site Tracker">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="120x120" href="icons/icon-120.png">
+<title>Site Tracker</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --orange: #E8670A;
+    --orange-dark: #C45508;
+    --orange-light: #FDF0E6;
+    --slate: #1E2A35;
+    --slate-mid: #2E3F4F;
+    --slate-light: #4A5F70;
+    --mist: #F2F5F7;
+    --line: #DDE3E8;
+    --white: #FFFFFF;
+    --green: #2E7D52;
+    --green-light: #EAF4EE;
+    --red: #C0392B;
+    --red-light: #FDECEA;
+    --text: #1E2A35;
+    --text-mid: #4A5F70;
+    --text-light: #8499A8;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--mist);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--slate);
+    color: white;
+    padding: calc(var(--safe-top) + 14px) 20px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .header-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: #8FA8BB;
+    margin-top: 1px;
+  }
+  .header-badge {
+    background: var(--orange);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    display: none;
+  }
+  .header-badge.visible { display: block; }
+
+  /* SCROLL AREA */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(var(--safe-bottom) + 80px);
+  }
+
+  .content {
+    padding: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    background: var(--white);
+    border-top: 1px solid var(--line);
+    display: flex;
+    padding-bottom: var(--safe-bottom);
+    flex-shrink: 0;
+  }
+  .nav-tab {
+    flex: 1;
+    padding: 12px 8px 10px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-light);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: color 0.15s;
+    -webkit-appearance: none;
+  }
+  .nav-tab svg { display: block; margin: 0 auto 3px; }
+  .nav-tab.active { color: var(--orange); }
+  .nav-tab.active svg path, .nav-tab.active svg circle, .nav-tab.active svg rect { stroke: var(--orange); }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* PANEL */
+  .panel {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+  }
+  .panel-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 14px;
+  }
+
+  /* ACTIVE BANNER */
+  .active-banner {
+    background: var(--green-light);
+    border: 1.5px solid var(--green);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .active-banner.visible { display: block; }
+  .active-banner-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .active-dot {
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 7px;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  .active-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .active-timer {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--slate);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.5px;
+  }
+  .active-client {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--slate);
+    margin-bottom: 2px;
+  }
+  .active-site { font-size: 14px; color: var(--text-mid); }
+  .active-started { font-size: 12px; color: var(--text-light); margin-top: 6px; }
+
+  /* FIELDS */
+  .field-group { margin-bottom: 14px; }
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-mid);
+    margin-bottom: 6px;
+    display: block;
+  }
+  .field-input, .field-select, .notes-area {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--mist);
+    outline: none;
+    font-family: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .field-input:focus, .field-select:focus, .notes-area:focus {
+    border-color: var(--orange);
+    background: var(--white);
+  }
+  .field-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234A5F70' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-color: var(--mist);
+    padding-right: 36px;
+  }
+  .notes-area {
+    resize: none;
+    min-height: 130px;
+    line-height: 1.55;
+  }
+  .notes-hint {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 5px;
+    line-height: 1.4;
+  }
+
+  /* BUTTONS */
+  .btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 13px;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: 0.2px;
+    -webkit-appearance: none;
+  }
+  .btn:active { transform: scale(0.97); opacity: 0.85; }
+  .btn-checkin { background: var(--orange); color: white; }
+  .btn-checkout { background: var(--slate); color: white; }
+  .btn-discard {
+    background: transparent;
+    color: var(--red);
+    border: 1.5px solid var(--red);
+    margin-top: 10px;
+    font-size: 14px;
+    padding: 12px;
+  }
+
+  /* LOG */
+  .log-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .log-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-light);
+  }
+  .log-clear {
+    font-size: 13px;
+    color: var(--red);
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    font-weight: 600;
+  }
+  .entry-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .entry-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .entry-client { font-size: 15px; font-weight: 700; color: var(--slate); }
+  .entry-hours {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--orange);
+    white-space: nowrap;
+    margin-left: 10px;
+  }
+  .entry-site { font-size: 13px; color: var(--text-mid); margin-bottom: 3px; }
+  .entry-meta { font-size: 12px; color: var(--text-light); margin-bottom: 10px; }
+  .entry-notes {
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.55;
+    background: var(--mist);
+    padding: 10px 12px;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    margin-bottom: 10px;
+  }
+  .entry-copy { display: flex; gap: 8px; }
+  .btn-copy {
+    flex: 1;
+    padding: 10px 8px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1.5px solid var(--line);
+    background: var(--mist);
+    color: var(--text-mid);
+    cursor: pointer;
+    -webkit-appearance: none;
+  }
+  .btn-copy:active { background: var(--line); }
+  .btn-copy.primary {
+    background: var(--orange-light);
+    border-color: var(--orange);
+    color: var(--orange-dark);
+  }
+  .empty-log {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-light);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .empty-log strong { display: block; font-size: 16px; margin-bottom: 6px; color: var(--text-mid); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: calc(var(--safe-bottom) + 80px);
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--slate);
+    color: white;
+    padding: 11px 22px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    z-index: 100;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">Site Tracker</div>
+    <div class="header-sub" id="headerSub">Ready to check in</div>
+  </div>
+  <div class="header-badge" id="headerBadge">ON SITE</div>
+</div>
+
+<div class="scroll-area">
+  <div class="content">
+
+    <!-- TRACK VIEW -->
+    <div class="view active" id="view-track">
+
+      <div class="active-banner" id="activeBanner">
+        <div class="active-banner-row">
+          <div><span class="active-dot"></span><span class="active-label">On Site</span></div>
+          <div class="active-timer" id="liveTimer">0:00</div>
+        </div>
+        <div class="active-client" id="bannerClient"></div>
+        <div class="active-site" id="bannerSite"></div>
+        <div class="active-started" id="bannerStarted"></div>
+      </div>
+
+      <div class="panel" id="checkinPanel">
+        <div class="panel-label">New Site Visit</div>
+        <div class="field-group">
+          <label class="field-label">Client</label>
+          <select class="field-select" id="clientSelect">
+            <option value="">Select client…</option>
+            <option>Doig River First Nation</option>
+            <option>Knappett Industries</option>
+            <option>D. Bauer Mechanical</option>
+            <option>WL Construction</option>
+            <option>Refresh Resources</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Site / Location</label>
+          <input class="field-input" type="text" id="siteInput" placeholder="e.g. Fort St. John yard">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Visit Type</label>
+          <select class="field-select" id="taskSelect">
+            <option value="Inspection">Inspection</option>
+            <option value="Audit prep">Audit</option>
+            <option value="Training">Training</option>
+            <option value="Meeting">Meeting</option>
+            <option value="Investigation">Investigation</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <button class="btn btn-checkin" onclick="checkIn()">Check In</button>
+      </div>
+
+      <div class="panel" id="notesPanel" style="display:none">
+        <div class="panel-label">Field Notes</div>
+        <textarea class="notes-area" id="notesArea" placeholder="Add observations as you go…&#10;&#10;• Missing guardrail east mezzanine&#10;• Housekeeping discussed with foreman&#10;• Fire extinguisher overdue for service"></textarea>
+        <div class="notes-hint">Type findings as you walk. Each line becomes part of your log entry.</div>
+      </div>
+
+      <div id="checkoutPanel" style="display:none">
+        <button class="btn btn-checkout" onclick="checkOut()">Check Out</button>
+        <button class="btn btn-discard" onclick="discardVisit()">Discard Visit</button>
+      </div>
+
+    </div>
+
+    <!-- LOG VIEW -->
+    <div class="view" id="view-log">
+      <div class="log-header">
+        <div class="log-title">Completed Visits</div>
+        <button class="log-clear" onclick="clearLog()">Clear all</button>
+      </div>
+      <div id="logList"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <button class="nav-tab active" id="tab-track" onclick="switchTab('track')">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <circle cx="11" cy="11" r="8.5" stroke="#1E2A35" stroke-width="1.5"/>
+      <path d="M11 7v4l2.5 2.5" stroke="#1E2A35" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    Track
+  </button>
+  <button class="nav-tab" id="tab-log" onclick="switchTab('log')">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <rect x="4" y="3" width="14" height="16" rx="2" stroke="#8499A8" stroke-width="1.5"/>
+      <path d="M7 8h8M7 11.5h8M7 15h5" stroke="#8499A8" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    Log
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Storage ───────────────────────────────────────────────────
+const ACTIVE_KEY  = 'st-active';
+const LOG_KEY     = 'st-log';
+const NOTES_KEY   = 'st-notes-draft';
+
+function loadActive()  { try { return JSON.parse(localStorage.getItem(ACTIVE_KEY)) || null; } catch { return null; } }
+function saveActive(v) { v ? localStorage.setItem(ACTIVE_KEY, JSON.stringify(v)) : localStorage.removeItem(ACTIVE_KEY); }
+function loadLog()     { try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch { return []; } }
+function saveLog(a)    { localStorage.setItem(LOG_KEY, JSON.stringify(a)); }
+function loadDraft()   { return localStorage.getItem(NOTES_KEY) || ''; }
+function saveDraft(v)  { localStorage.setItem(NOTES_KEY, v); }
+function clearDraft()  { localStorage.removeItem(NOTES_KEY); }
+
+// ── Timer ─────────────────────────────────────────────────────
+let timerInterval = null;
+
+function startTimer(startMs) {
+  clearInterval(timerInterval);
+  tick(startMs);
+  timerInterval = setInterval(() => tick(startMs), 1000);
+}
+
+function tick(startMs) {
+  const el = document.getElementById('liveTimer');
+  if (!el) return;
+  const ms = Date.now() - startMs;
+  const s  = Math.floor(ms / 1000);
+  const h  = Math.floor(s / 3600);
+  const m  = Math.floor((s % 3600) / 60);
+  const ss = s % 60;
+  el.textContent = h > 0
+    ? `${h}:${pad(m)}:${pad(ss)}`
+    : `${m}:${pad(ss)}`;
+}
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function decimalHours(ms) { return Math.round((ms / 3600000) * 4) / 4; }
+
+// ── Tabs ──────────────────────────────────────────────────────
+function switchTab(name) {
+  ['track','log'].forEach(t => {
+    document.getElementById('view-' + t).classList.toggle('active', t === name);
+    document.getElementById('tab-' + t).classList.toggle('active', t === name);
+  });
+  if (name === 'log') renderLog();
+}
+
+// ── Check-in ──────────────────────────────────────────────────
+function checkIn() {
+  const client = document.getElementById('clientSelect').value;
+  const site   = document.getElementById('siteInput').value.trim();
+  const task   = document.getElementById('taskSelect').value;
+  if (!client) { showToast('Select a client first'); return; }
+  if (!site)   { showToast('Enter a site or location'); return; }
+
+  const entry = {
+    client, site, task,
+    startMs:   Date.now(),
+    startStr:  fmtTime(new Date()),
+    startDate: fmtDate(new Date())
+  };
+  saveActive(entry);
+  renderActive(entry);
+  startTimer(entry.startMs);
+  showToast('Checked in · ' + client);
+}
+
+// ── Check-out ─────────────────────────────────────────────────
+function checkOut() {
+  const active = loadActive();
+  if (!active) return;
+  const endMs  = Date.now();
+  const hours  = decimalHours(endMs - active.startMs);
+  const notes  = document.getElementById('notesArea').value.trim();
+
+  if (hours < 0.25) { showToast('Minimum visit is 0.25h (15 min)'); return; }
+
+  const completed = {
+    ...active, endMs,
+    endStr:     fmtTime(new Date()),
+    hours,
+    notes,
+    weekEnding: weekEnding(new Date(active.startMs)),
+    entryDate:  isoDate(new Date(active.startMs)),
+    loggedAt:   Date.now()
+  };
+
+  const log = loadLog();
+  log.unshift(completed);
+  saveLog(log);
+  saveActive(null);
+  clearDraft();
+
+  renderIdle();
+  showToast(`Logged ${hours}h · ${active.client}`);
+}
+
+// ── Discard ───────────────────────────────────────────────────
+function discardVisit() {
+  if (!confirm('Discard this visit? Time will not be saved.')) return;
+  saveActive(null);
+  clearDraft();
+  renderIdle();
+  showToast('Visit discarded');
+}
+
+// ── Render states ─────────────────────────────────────────────
+function renderActive(entry) {
+  document.getElementById('checkinPanel').style.display  = 'none';
+  document.getElementById('notesPanel').style.display    = 'block';
+  document.getElementById('checkoutPanel').style.display = 'block';
+  document.getElementById('activeBanner').classList.add('visible');
+  document.getElementById('headerBadge').classList.add('visible');
+  document.getElementById('headerSub').textContent  = entry.client;
+  document.getElementById('bannerClient').textContent = entry.client;
+  document.getElementById('bannerSite').textContent   = entry.site;
+  document.getElementById('bannerStarted').textContent = `${entry.startDate} · ${entry.startStr} · ${entry.task}`;
+
+  // Restore any saved draft notes
+  const draft = loadDraft();
+  if (draft) document.getElementById('notesArea').value = draft;
+}
+
+function renderIdle() {
+  document.getElementById('checkinPanel').style.display  = 'block';
+  document.getElementById('notesPanel').style.display    = 'none';
+  document.getElementById('checkoutPanel').style.display = 'none';
+  document.getElementById('activeBanner').classList.remove('visible');
+  document.getElementById('headerBadge').classList.remove('visible');
+  document.getElementById('headerSub').textContent = 'Ready to check in';
+  document.getElementById('notesArea').value = '';
+  document.getElementById('siteInput').value = '';
+  document.getElementById('clientSelect').value = '';
+  clearInterval(timerInterval);
+}
+
+// ── Auto-save notes draft ─────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('notesArea').addEventListener('input', e => {
+    saveDraft(e.target.value);
+  });
+});
+
+// ── Render log ────────────────────────────────────────────────
+function renderLog() {
+  const log = loadLog();
+  const container = document.getElementById('logList');
+  if (!log.length) {
+    container.innerHTML = '<div class="empty-log"><strong>No visits yet</strong>Check in on the Track tab to start logging.</div>';
+    return;
+  }
+  container.innerHTML = log.map((e, i) => `
+    <div class="entry-card">
+      <div class="entry-top">
+        <div class="entry-client">${esc(e.client)}</div>
+        <div class="entry-hours">${e.hours}h</div>
+      </div>
+      <div class="entry-site">${esc(e.site)}</div>
+      <div class="entry-meta">${e.startDate} · ${e.startStr}–${e.endStr} · ${e.task}</div>
+      ${e.notes ? `<div class="entry-notes">${esc(e.notes)}</div>` : ''}
+      <div class="entry-copy">
+        <button class="btn-copy primary" onclick="copyTimelog(${i})">Copy TIMELOG</button>
+        <button class="btn-copy" onclick="copyNotes(${i})">Copy Notes</button>
+      </div>
+    </div>`).join('');
+}
+
+function clearLog() {
+  if (!confirm('Clear all completed visits from the log?')) return;
+  saveLog([]);
+  renderLog();
+  showToast('Log cleared');
+}
+
+// ── Copy ──────────────────────────────────────────────────────
+function copyTimelog(i) {
+  const e = loadLog()[i];
+  const n = (e.notes || 'Site visit completed').replace(/\n/g,' / ').replace(/\|/g,'/').substring(0,200);
+  const line = `TIMELOG|${e.weekEnding}|${e.entryDate}|${e.hours}|${e.task}|${e.site}|manual|${esc2pipe(e.client + ' — ' + n)}`;
+  copy(line);
+  showToast('TIMELOG line copied');
+}
+
+function copyNotes(i) {
+  const e = loadLog()[i];
+  copy(`${e.client} — ${e.site}\n${e.startDate}, ${e.startStr}–${e.endStr} (${e.hours}h)\n\n${e.notes || 'No notes recorded.'}`);
+  showToast('Notes copied');
+}
+
+function copy(str) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(str).catch(() => fallback(str));
+  } else { fallback(str); }
+}
+function fallback(str) {
+  const el = Object.assign(document.createElement('textarea'), { value: str });
+  document.body.appendChild(el); el.select(); document.execCommand('copy'); el.remove();
+}
+
+// ── Date helpers ──────────────────────────────────────────────
+function isoDate(d) { return d.toISOString().slice(0,10); }
+function fmtTime(d) { return d.toLocaleTimeString('en-CA', { hour:'2-digit', minute:'2-digit' }); }
+function fmtDate(d) { return d.toLocaleDateString('en-CA', { weekday:'short', month:'short', day:'numeric' }); }
+function weekEnding(d) {
+  const diff = (7 - d.getDay()) % 7;
+  const sun = new Date(d); sun.setDate(d.getDate() + diff);
+  return isoDate(sun);
+}
+
+// ── Utility ───────────────────────────────────────────────────
+function esc(s)       { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function esc2pipe(s)  { return String(s).replace(/\|/g,'/'); }
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── Init ──────────────────────────────────────────────────────
+(function init() {
+  const active = loadActive();
+  if (active) { renderActive(active); startTimer(active.startMs); }
+  else        { renderIdle(); }
+
+  // Register service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(console.warn);
+  }
+})();
+</script>
+</body>
+</html>
